@@ -1,0 +1,62 @@
+name: Linux Tweaker
+
+# Builds and tests every change on branch "linux". linux-release.yml publishes the tested file.
+on:
+  workflow_dispatch:
+  push:
+    branches: [linux]
+    paths-ignore: ['.github/workflows/**']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: sudo apt-get update && sudo apt-get install -y xvfb libfuse2t64
+      - name: Build
+        run: npm run dist:linux 2>&1 | tee step.log
+      - name: Check name and icon in the AppImage
+        run: |
+          {
+            file=$PWD/release/Linux-Tweaker-1.1.0-Linux-x86_64.AppImage
+            chmod +x "$file"
+            (cd /tmp && "$file" --appimage-extract > /dev/null)
+            cat /tmp/squashfs-root/linux-tweaker.desktop
+            grep -qx 'Name=Linux Tweaker' /tmp/squashfs-root/linux-tweaker.desktop
+            test -e /tmp/squashfs-root/linux-tweaker.png
+            cd release && sha256sum *.AppImage | tee SHA256SUMS.txt
+          } 2>&1 | tee step.log
+      - name: Start the AppImage
+        run: xvfb-run -a node tests/linux-smoke.mjs release/*.AppImage 2>&1 | tee step.log
+      - name: Test the window
+        run: SHOTS=shots xvfb-run -a npm run test:ui 2>&1 | tee step.log
+      - name: Show why it failed
+        if: failure()
+        run: |
+          tail -n 40 step.log | perl -0pe 's/%/%25/g; s/\r//g; s/\n/%0A/g' > message.txt || true
+          echo "::error title=Linux build failed::$(cat message.txt)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: shots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: |
+            release/*.AppImage
+            release/SHA256SUMS.txt
+          if-no-files-found: error

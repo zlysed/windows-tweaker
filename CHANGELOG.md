@@ -5,6 +5,9 @@
 ### Added
 - Linux AppImage (x86_64). Snow engine, dashboard, appearance and settings; Windows-only features are hidden.
 
+### Changed
+- The Linux app is now called Linux Tweaker and has its own icon with a penguin. Existing settings are kept.
+
 ## 1.0.0
 
 ### Added

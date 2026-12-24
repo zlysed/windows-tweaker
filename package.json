@@ -15,7 +15,7 @@
     "test:ui": "npm run build && node tests/ui.mjs",
     "pack": "npm run build && electron-builder --dir --publish never",
     "dist": "npm run typecheck && npm test && npm run build && electron-builder --win nsis portable --x64 --publish never",
-    "dist:linux": "npm run typecheck && npm test && npm run build && electron-builder --linux AppImage --x64 --publish never"
+    "dist:linux": "npm run typecheck && npm test && npm run build && electron-builder --linux AppImage --x64 --config electron-builder.linux.json --publish never"
   },
   "devDependencies": {
     "@types/node": "24.19.5",

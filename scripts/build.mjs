@@ -15,4 +15,4 @@ const styles = ['base', 'layout', 'components'];
 const css = await Promise.all(styles.map((name) => readFile(`src/renderer/styles/${name}.css`, 'utf8')));
 await writeFile('dist/renderer/styles.css', css.join('\n'));
 await cp('src/renderer/index.html', 'dist/renderer/index.html');
-await cp('build/icon.png', 'dist/icon.png');
+await cp(process.platform === 'linux' ? 'build/icon-linux.png' : 'build/icon.png', 'dist/icon.png');

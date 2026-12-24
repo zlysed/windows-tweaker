@@ -1,0 +1,31 @@
+{
+  "extends": null,
+  "appId": "io.windowstweaker.linux",
+  "productName": "Linux Tweaker",
+  "copyright": "Copyright © 2026 Windows Tweaker Contributors",
+  "asar": true,
+  "directories": { "output": "release", "buildResources": "build" },
+  "files": ["dist/**/*", "package.json"],
+  "extraMetadata": {
+    "name": "linux-tweaker",
+    "productName": "Linux Tweaker",
+    "description": "A Linux companion with an interactive snow simulation.",
+    "desktopName": "linux-tweaker.desktop"
+  },
+  "linux": {
+    "target": [{ "target": "AppImage", "arch": ["x64"] }],
+    "icon": "build/icon-linux.png",
+    "category": "Utility",
+    "executableName": "linux-tweaker",
+    "artifactName": "Linux-Tweaker-${version}-Linux-x86_64.${ext}",
+    "syncDesktopName": true
+  },
+  "electronLanguages": ["en-US", "de"],
+  "electronFuses": {
+    "runAsNode": false,
+    "enableNodeOptionsEnvironmentVariable": false,
+    "enableNodeCliInspectArguments": false,
+    "onlyLoadAppFromAsar": true
+  },
+  "publish": null
+}

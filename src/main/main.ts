@@ -1,4 +1,5 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, screen, session, shell, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
+import { copyFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { ActionResult, AppInfo, WindowState, WindowsOverview } from '../shared/api.ts';
@@ -11,6 +12,7 @@ import { createRegistry } from './windows/registry.ts';
 import { createWindowsService, type WindowsService } from './windows/service.ts';
 
 const LOGIN_ITEM = 'WindowsTweaker';
+const APP_NAME = process.platform === 'linux' ? 'Linux Tweaker' : 'Windows Tweaker';
 const indexFile = join(__dirname, 'renderer', 'index.html');
 const indexUrl = pathToFileURL(indexFile).href;
 
@@ -19,6 +21,19 @@ let settings: Settings = structuredClone(DEFAULT_SETTINGS);
 let service: WindowsService | null = null;
 
 const userFile = (name: string) => join(app.getPath('userData'), name);
+
+/** The Linux app was called Windows Tweaker before, so its settings are in a folder with that name. */
+function adoptOldLinuxSettings(): void {
+  if (process.platform !== 'linux' || !app.isPackaged || existsSync(userFile('settings.json'))) return;
+  for (const name of ['settings.json', 'window.json']) {
+    const old = join(app.getPath('appData'), 'Windows Tweaker', name);
+    try {
+      if (existsSync(old)) copyFileSync(old, userFile(name));
+    } catch (error) {
+      console.error('Old settings could not be copied:', error);
+    }
+  }
+}
 
 function loadSettings(): void {
   try {
@@ -79,7 +94,7 @@ function createWindow(): void {
     minHeight: Math.min(620, area.height),
     show: false,
     frame: false,
-    title: 'Windows Tweaker',
+    title: APP_NAME,
     icon: join(__dirname, 'icon.png'),
     backgroundColor: settings.appearance.theme === 'dark' ? '#080d18' : '#e9f1fa',
     webPreferences: {
@@ -228,6 +243,7 @@ if (!app.requestSingleInstanceLock()) {
   void app.whenReady().then(() => {
     Menu.setApplicationMenu(null);
     session.defaultSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
+    adoptOldLinuxSettings();
     loadSettings();
     service = createService();
     registerIpc();

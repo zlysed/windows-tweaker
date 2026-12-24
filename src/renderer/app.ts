@@ -18,6 +18,7 @@ const UNITS: Record<string, string> = {
 
 let engine: SnowEngine;
 let windowsFeatures = false;
+let appName = 'Windows Tweaker';
 
 function value(settings: Settings, path: string): unknown {
   const [section, key] = path.split('.') as [SettingsSection, string];
@@ -93,6 +94,27 @@ function showPage(page: PageId): void {
   if (page === 'dashboard') void refreshSystemInfo();
 }
 
+/** The Linux build has its own name and wording; the shared markup is written for Windows. */
+const LINUX_WORDING = [
+  ['Windows Tweaker', 'Linux Tweaker'],
+  ['Your PC and your tweaks at a glance.', 'Your PC at a glance.']
+] as const;
+
+function applyLinuxName(): void {
+  appName = 'Linux Tweaker';
+  document.title = appName;
+  // The small title bar logo is a penguin here, like the Linux app icon.
+  $('#i-logo').innerHTML = '<path d="M12 2.500c-2.900 0-4.500 2.100-4.500 4.700 0 2.300-.8 3.400-1.900 5C4.500 13.800 4 15.200 4 16.700M12 2.500c2.900 0 4.500 2.100 4.500 4.700 0 2.300.8 3.400 1.900 5 1.100 1.600 1.600 3 1.600 4.500M10.300 7v.3M13.700 7v.3M10.200 9.700h3.600L12 11.700ZM8.400 17c-.5-2.600 1-4.800 3.600-4.800s4.100 2.200 3.600 4.800M10.500 20.500c0-1.700-1.500-3-3.300-3S4 18.800 4 20.500ZM20 20.500c0-1.700-1.400-3-3.200-3s-3.300 1.300-3.300 3Z"/>';
+  const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (texts.nextNode()) {
+    const node = texts.currentNode;
+    for (const [from, to] of LINUX_WORDING) {
+      if (node.nodeValue?.includes(from)) node.nodeValue = node.nodeValue.replaceAll(from, to);
+    }
+  }
+  $('[data-bind="app.startPage"] option[value="tweaks"]').remove();
+}
+
 async function init(): Promise<void> {
   const canvas = $<HTMLCanvasElement>('#snow-canvas');
   await loadSettings();
@@ -106,7 +128,7 @@ async function init(): Promise<void> {
   for (const button of $$<HTMLButtonElement>('[data-reset]')) {
     button.addEventListener('click', async () => {
       const section = button.dataset.reset as SettingsSection | 'all';
-      if (section === 'all' && !confirm('Reset all app settings? Windows tweaks are not affected.')) return;
+      if (section === 'all' && !confirm(appName === 'Linux Tweaker' ? 'Reset all app settings?' : 'Reset all app settings? Windows tweaks are not affected.')) return;
       await reset(section);
       if (section === 'snow' || section === 'all') engine.reset();
       toast(section === 'all' ? 'All app settings restored to defaults.' : 'Defaults restored.');
@@ -141,6 +163,7 @@ async function init(): Promise<void> {
       (element.closest('li') ?? element).remove();
     }
     $('#sys-label').textContent = 'System';
+    if (info.platform === 'linux') applyLinuxName();
   }
   for (const element of $$('[data-version]')) element.textContent = info.version;
   $('#about-runtime').textContent = `Electron ${info.electron} · Chromium ${info.chrome}${info.portable ? ' · Portable' : ''}`;
@@ -159,5 +182,5 @@ async function init(): Promise<void> {
 
 init().catch((error) => {
   console.error(error);
-  toast('Windows Tweaker could not start correctly.', true);
+  toast(`${appName} could not start correctly.`, true);
 });
