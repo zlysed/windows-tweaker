@@ -1,6 +1,6 @@
 # Windows Tweaker
 
-A frosted-glass companion app for Windows 10 and 11 with an interactive snow simulation and a small set of reversible, per-user tweaks.
+A frosted-glass companion app for Windows, macOS and Linux with an interactive snow simulation. On Windows 10 and 11 it also offers a small set of reversible, per-user tweaks. On the Mac it is called **Mac Tweaker**.
 
 ## Features
 
@@ -40,6 +40,15 @@ chmod +x Windows-Tweaker-1.1.0-Linux-x86_64.AppImage
 
 Build it on Linux with `npm ci && npm run dist:linux`.
 
+### macOS
+
+`Mac-Tweaker-1.1.0-Universal.dmg` runs on Apple silicon and Intel Macs. Get it from the [Mac release](https://github.com/zlysed/windows-tweaker/releases/tag/v.1.1.0-mac). It contains the snow engine, dashboard, appearance and settings. Windows tweaks are not part of it.
+
+1. Open the DMG and drag **Mac Tweaker** into **Applications**.
+2. The app is not notarized by Apple, so macOS blocks the first start. Try to open it once, then go to **System Settings → Privacy & Security** and choose **Open Anyway**.
+
+The Mac version lives in the [`mac` branch](https://github.com/zlysed/windows-tweaker/tree/mac). Build it there on a Mac with `npm ci && npm run dist:mac`.
+
 ## Installation
 
 1. Run the Setup file and choose an installation folder.
@@ -50,6 +59,8 @@ Before uninstalling, use **Windows Tweaks → Restore all changes** if you want 
 ## System requirements
 
 - Windows 10 or 11, 64-bit (x64)
+- macOS 13 or newer, Apple silicon or Intel
+- Linux x86_64
 - No administrator rights needed for a per-user installation
 
 ## Safety and privacy
