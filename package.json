@@ -1,7 +1,7 @@
 {
   "name": "windows-tweaker",
   "productName": "Windows Tweaker",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A Windows 10/11 companion with an interactive snow simulation and reversible per-user tweaks.",
   "author": "Windows Tweaker Contributors",
   "license": "MIT",
@@ -14,7 +14,8 @@
     "test": "node --test \"tests/*.test.ts\"",
     "test:ui": "npm run build && node tests/ui.mjs",
     "pack": "npm run build && electron-builder --dir --publish never",
-    "dist": "npm run typecheck && npm test && npm run build && electron-builder --win nsis portable --x64 --publish never"
+    "dist": "npm run typecheck && npm test && npm run build && electron-builder --win nsis portable --x64 --publish never",
+    "dist:linux": "npm run typecheck && npm test && npm run build && electron-builder --linux AppImage --x64 --publish never"
   },
   "devDependencies": {
     "@types/node": "24.19.5",
@@ -79,9 +80,26 @@
       "enableNodeOptionsEnvironmentVariable": false,
       "enableNodeCliInspectArguments": false,
       "onlyLoadAppFromAsar": true
-    }
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "Utility",
+      "executableName": "windows-tweaker",
+      "artifactName": "Windows-Tweaker-${version}-Linux-x86_64.${ext}",
+      "syncDesktopName": true
+    },
+    "publish": null
   },
   "engines": {
     "node": ">=22.18"
-  }
+  },
+  "desktopName": "windows-tweaker.desktop"
 }

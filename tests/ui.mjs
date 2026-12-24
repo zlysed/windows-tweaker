@@ -9,6 +9,7 @@ const profile = await mkdtemp(join(tmpdir(), 'wt-ui-'));
 const shots = process.env.SHOTS;
 if (shots) await mkdir(shots, { recursive: true });
 const errors = [];
+const pages = ['dashboard', 'snow', 'appearance', ...(process.platform === 'win32' ? ['tweaks'] : []), 'settings'];
 
 async function launch() {
   const extra = process.platform === 'linux' ? ['--no-sandbox'] : [];
@@ -29,7 +30,7 @@ step('window starts');
 assert.equal(await page.evaluate(() => typeof window.require + typeof window.process), 'undefinedundefined');
 step('renderer has no Node access');
 
-for (const name of ['dashboard', 'snow', 'appearance', 'tweaks', 'settings']) {
+for (const name of pages) {
   await page.click(`.nav-item[data-page="${name}"]`);
   assert.equal(await page.locator('.page.active').getAttribute('id'), `page-${name}`);
   await page.waitForTimeout(1200);
@@ -165,7 +166,7 @@ assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 
 step('snow reset and full reset');
 
 await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(940, 620));
-for (const name of ['dashboard', 'snow', 'appearance', 'tweaks', 'settings']) {
+for (const name of pages) {
   await page.click(`.nav-item[data-page="${name}"]`);
   await page.waitForTimeout(500);
   const overflow = await page.evaluate(() => { const m = document.querySelector('main'); return m.scrollWidth - m.clientWidth; });

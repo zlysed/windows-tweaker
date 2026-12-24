@@ -162,7 +162,8 @@ function registerIpc(): void {
     electron: process.versions.electron,
     chrome: process.versions.chrome,
     portable: Boolean(process.env.PORTABLE_EXECUTABLE_FILE),
-    packaged: app.isPackaged
+    packaged: app.isPackaged,
+    platform: process.platform
   }));
   handle('window:state', () => windowState());
   handle('windows:overview', async (): Promise<WindowsOverview> =>

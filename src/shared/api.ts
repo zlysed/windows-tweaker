@@ -16,6 +16,7 @@ export interface AppInfo {
   electron: string;
   chrome: string;
   portable: boolean;
+  platform: string;
   packaged: boolean;
 }
 

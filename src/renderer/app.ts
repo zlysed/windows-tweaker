@@ -17,6 +17,7 @@ const UNITS: Record<string, string> = {
 };
 
 let engine: SnowEngine;
+let windowsFeatures = false;
 
 function value(settings: Settings, path: string): unknown {
   const [section, key] = path.split('.') as [SettingsSection, string];
@@ -88,7 +89,7 @@ function showPage(page: PageId): void {
     else button.removeAttribute('aria-current');
   }
   $('#content-scroll').scrollTop = 0;
-  if (page === 'dashboard' || page === 'tweaks') void refreshTweaks();
+  if (windowsFeatures && (page === 'dashboard' || page === 'tweaks')) void refreshTweaks();
   if (page === 'dashboard') void refreshSystemInfo();
 }
 
@@ -98,7 +99,6 @@ async function init(): Promise<void> {
   engine = new SnowEngine(canvas, current().snow);
   window.snowEngine = engine;
   bindControls();
-  initTweaks();
   subscribe(applySettings);
   applySettings(current());
 
@@ -132,10 +132,20 @@ async function init(): Promise<void> {
   applyWindowState();
 
   const info = await bridge.getAppInfo();
+  if (info.platform === 'win32') initTweaks();
+  const isWindows = info.platform === 'win32';
+  windowsFeatures = isWindows;
+  if (!isWindows) {
+    // Windows-only features are removed rather than shown as if they worked.
+    for (const element of $$('[data-page="tweaks"], #page-tweaks, [data-windows-only]')) {
+      (element.closest('li') ?? element).remove();
+    }
+    $('#sys-label').textContent = 'System';
+  }
   for (const element of $$('[data-version]')) element.textContent = info.version;
   $('#about-runtime').textContent = `Electron ${info.electron} · Chromium ${info.chrome}${info.portable ? ' · Portable' : ''}`;
 
-  showPage(current().app.startPage);
+  showPage(!isWindows && current().app.startPage === 'tweaks' ? 'dashboard' : current().app.startPage);
   setInterval(() => {
     if (document.hidden) return;
     $('#live-count').textContent = String(engine.count);

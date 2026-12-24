@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0
+
+### Added
+- Linux AppImage (x86_64). Snow engine, dashboard, appearance and settings; Windows-only features are hidden.
+
 ## 1.0.0
 
 ### Added

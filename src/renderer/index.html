@@ -24,7 +24,7 @@
 <main id="content-scroll">
 <section class="page" id="page-dashboard"><header class="page-heading"><div><h1>Dashboard</h1><p>Your PC and your tweaks at a glance.</p></div></header>
 <div class="grid three">
-<article class="card stat"><span class="stat-label">Windows</span><strong id="sys-windows">–</strong><small id="sys-build"></small>
+<article class="card stat"><span class="stat-label" id="sys-label">Windows</span><strong id="sys-windows">–</strong><small id="sys-build"></small>
 </article>
 <article class="card stat"><span class="stat-label">Processor</span><strong id="sys-cpu">–</strong><small id="sys-cores"></small>
 </article>
@@ -35,12 +35,12 @@
 </article>
 <article class="card stat"><span class="stat-label">Snow</span><strong id="dash-snow">–</strong><small>Settings are saved automatically</small>
 </article>
-<article class="card stat"><span class="stat-label">Changes made here</span><strong id="change-count">0</strong><small>Each one can be restored</small>
+<article data-windows-only class="card stat"><span class="stat-label">Changes made here</span><strong id="change-count">0</strong><small>Each one can be restored</small>
 </article></div>
 <div class="grid two">
 <article class="card "><div class="card-heading"><h2>Available features</h2></div><ul class="feature-list"><li><button class="shortcut" data-page="snow"><span><strong>Snow engine</strong><small>Live particle physics</small></span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></li><li><button class="shortcut" data-page="appearance"><span><strong>Appearance</strong><small>Theme, glass and accent</small></span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></li><li><button class="shortcut" data-page="tweaks"><span><strong>Windows tweaks</strong><small>Reversible, per user</small></span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></li><li><button class="shortcut" data-page="tweaks"><span><strong>Startup & power</strong><small>Startup entries and power plan</small></span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></li></ul>
 </article>
-<article class="card "><div class="card-heading"><h2>Active tweaks</h2></div><ul id="active-tweaks" class="plain-list"></ul>
+<article data-windows-only class="card "><div class="card-heading"><h2>Active tweaks</h2></div><ul id="active-tweaks" class="plain-list"></ul>
 </article></div>
 </section>
 <section class="page" id="page-snow"><header class="page-heading"><div><h1>Snow engine</h1><p>Push slowly through the snow at the bottom to roll a snowball. Sweep fast to scatter it.</p></div><div class="live-pill"><span class="dot"></span><b id="live-count">0</b> flakes · <span id="live-fps">–</span></div></header>
@@ -60,7 +60,7 @@
 <div class="setting-row"><div class="setting-text"><strong>Animation quality</strong><small>Low: 30 FPS. Medium: 60 FPS. High: display rate, full resolution.</small></div><div class="segmented"><button data-set="snow.quality" data-value="low">Low</button><button data-set="snow.quality" data-value="medium">Medium</button><button data-set="snow.quality" data-value="high">High</button></div></div>
 </article></div>
 </section>
-<section class="page" id="page-appearance"><header class="page-heading"><div><h1>Appearance</h1><p>These settings change Windows Tweaker only. Windows itself is under Windows Tweaks.</p></div></header>
+<section class="page" id="page-appearance"><header class="page-heading"><div><h1>Appearance</h1><p>These settings change Windows Tweaker only.</p></div></header>
 <div class="grid two">
 <article class="card "><div class="card-heading"><h2>Theme</h2><button class="text-button" data-reset="appearance">Reset</button></div>
 <div class="setting-row"><div class="setting-text"><strong>Dark mode</strong><small>Turn off for a light, snowy-day theme.</small></div><div class="segmented"><button data-set="appearance.theme" data-value="dark">Dark</button><button data-set="appearance.theme" data-value="light">Light</button></div></div>
@@ -90,7 +90,7 @@
 <section class="page" id="page-settings"><header class="page-heading"><div><h1>Settings</h1><p>Application behaviour and information.</p></div></header>
 <div class="grid two">
 <article class="card "><div class="card-heading"><h2>Startup</h2><button class="text-button" data-reset="app">Reset</button></div>
-<div class="setting-row"><div class="setting-text"><strong>Start with Windows</strong><small>Opens Windows Tweaker when you sign in (installed or portable app).</small></div><label class="switch"><input type="checkbox" data-bind="app.startWithWindows" aria-label="Start with Windows"><span class="switch-track"></span></label></div>
+<div data-windows-only class="setting-row"><div class="setting-text"><strong>Start with Windows</strong><small>Opens Windows Tweaker when you sign in (installed or portable app).</small></div><label class="switch"><input type="checkbox" data-bind="app.startWithWindows" aria-label="Start with Windows"><span class="switch-track"></span></label></div>
 <div class="setting-row"><div class="setting-text"><strong>Start minimized</strong><small>Open in the taskbar.</small></div><label class="switch"><input type="checkbox" data-bind="app.startMinimized" aria-label="Start minimized"><span class="switch-track"></span></label></div>
 <div class="setting-row"><div class="setting-text"><strong>Start maximized</strong><small>Fill the screen on launch.</small></div><label class="switch"><input type="checkbox" data-bind="app.startMaximized" aria-label="Start maximized"><span class="switch-track"></span></label></div>
 <div class="setting-row"><div class="setting-text"><strong>Remember window position</strong><small>Restore size and place next time.</small></div><label class="switch"><input type="checkbox" data-bind="app.rememberWindow" aria-label="Remember window position"><span class="switch-track"></span></label></div>
@@ -103,7 +103,7 @@
 <div class="setting-row"><div class="setting-text"><strong>Animation quality</strong><small>Lower settings use less CPU.</small></div><div class="segmented"><button data-set="snow.quality" data-value="low">Low</button><button data-set="snow.quality" data-value="medium">Medium</button><button data-set="snow.quality" data-value="high">High</button></div></div>
 </article></div>
 <div class="grid two">
-<article class="card "><div class="card-heading"><h2>Reset</h2></div><p class="hint">Restores every app setting to its default. Windows tweaks stay as they are; restore those on the Windows Tweaks page.</p><button class="button" data-reset="all">Reset all app settings</button>
+<article class="card "><div class="card-heading"><h2>Reset</h2></div><p class="hint">Restores every app setting to its default. <span data-windows-only>Windows tweaks stay as they are; restore those on the Windows Tweaks page.</span></p><button class="button" data-reset="all">Reset all app settings</button>
 </article>
 <article class="card "><div class="card-heading"><h2>About</h2></div><p class="about"><strong>Windows Tweaker</strong> <span data-version></span></p><p class="hint" id="about-runtime"></p><p class="hint">MIT License. No account, no telemetry, no network connection.</p>
 </article></div>

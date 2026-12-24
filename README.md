@@ -26,8 +26,19 @@ Get the files from this repository's **Releases** page:
 
 | File | Use |
 | --- | --- |
-| `Windows-Tweaker-1.0.0-Setup.exe` | Installer with Start menu and desktop shortcuts |
-| `Windows-Tweaker-1.0.0-Portable.exe` | Runs without installation. Settings are still stored in `%APPDATA%\Windows Tweaker`. |
+| `Windows-Tweaker-1.1.0-Setup.exe` | Installer with Start menu and desktop shortcuts |
+| `Windows-Tweaker-1.1.0-Portable.exe` | Runs without installation. Settings are still stored in `%APPDATA%\Windows Tweaker`. |
+
+### Linux
+
+`Windows-Tweaker-1.1.0-Linux-x86_64.AppImage` contains the snow engine, dashboard, appearance and settings. Windows tweaks are not part of it.
+
+```bash
+chmod +x Windows-Tweaker-1.1.0-Linux-x86_64.AppImage
+./Windows-Tweaker-1.1.0-Linux-x86_64.AppImage
+```
+
+Build it on Linux with `npm ci && npm run dist:linux`.
 
 ## Installation
 
