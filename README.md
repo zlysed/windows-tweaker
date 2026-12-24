@@ -1,6 +1,6 @@
 # Windows Tweaker
 
-A frosted-glass companion app for Windows, macOS and Linux with an interactive snow simulation. On Windows 10 and 11 it also offers a small set of reversible, per-user tweaks. On the Mac it is called **Mac Tweaker**.
+A frosted-glass companion app for Windows, macOS and Linux with an interactive snow simulation. On Windows 10 and 11 it also offers a small set of reversible, per-user tweaks. On the Mac it is called **Mac Tweaker**, on Linux **Linux Tweaker**.
 
 ## Features
 
@@ -31,14 +31,14 @@ Get the files from this repository's **Releases** page:
 
 ### Linux
 
-`Windows-Tweaker-1.1.0-Linux-x86_64.AppImage` contains the snow engine, dashboard, appearance and settings. Windows tweaks are not part of it.
+`Linux-Tweaker-1.1.0-Linux-x86_64.AppImage` runs on Linux x86_64. Get it from the [Linux release](https://github.com/zlysed/windows-tweaker/releases/tag/v.1.1.0-linux). It contains the snow engine, dashboard, appearance and settings. Windows tweaks are not part of it.
 
 ```bash
-chmod +x Windows-Tweaker-1.1.0-Linux-x86_64.AppImage
-./Windows-Tweaker-1.1.0-Linux-x86_64.AppImage
+chmod +x Linux-Tweaker-1.1.0-Linux-x86_64.AppImage
+./Linux-Tweaker-1.1.0-Linux-x86_64.AppImage
 ```
 
-Build it on Linux with `npm ci && npm run dist:linux`.
+The Linux version lives in the [`linux` branch](https://github.com/zlysed/windows-tweaker/tree/linux). Build it there on Linux with `npm ci && npm run dist:linux`.
 
 ### macOS
 
