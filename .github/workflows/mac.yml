@@ -1,11 +1,11 @@
 name: Mac Tweaker
 
-# Branch "mac": build and test. Tag "v…-mac": build, test and publish the Mac release.
+# Builds and tests every change on branch "mac". mac-release.yml publishes the tested file.
 on:
   workflow_dispatch:
   push:
     branches: [mac]
-    tags: ['v*-mac']
+    paths-ignore: ['.github/workflows/**']
 
 permissions:
   contents: read
@@ -116,24 +116,3 @@ jobs:
         with:
           name: shots-${{ matrix.os }}
           path: shots
-
-  release:
-    needs: [window, packaged]
-    if: startsWith(github.ref, 'refs/tags/')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: mac
-          path: release
-      - name: Publish the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        # --latest=false: Windows and Linux users still land on their own release.
-        run: |
-          gh release create "$GITHUB_REF_NAME" release/*.dmg release/SHA256SUMS.txt \
-            --verify-tag --latest=false \
-            --title "Mac Tweaker 1.1.0 – macOS" --notes-file release/NOTES.md

@@ -1,0 +1,35 @@
+name: Publish Mac Tweaker
+
+# Tag "v…-mac": publishes the DMG from the last successful "Mac Tweaker" run, exactly as it was tested.
+on:
+  push:
+    tags: ['v*-mac']
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Get the tested file
+        run: |
+          read -r run sha < <(gh run list --workflow mac.yml --branch mac --status success --limit 1 --json databaseId,headSha --jq '.[0] | "\(.databaseId) \(.headSha)"')
+          echo "Tested run $run, commit $sha"
+          # The tag may differ from the tested commit in workflow files only.
+          git diff --exit-code --stat "$sha" "$GITHUB_SHA" -- . ':!.github'
+          gh run download "$run" --name mac --dir release
+          cd release && sha256sum -c SHA256SUMS.txt
+      - name: Publish the release
+        # --latest=false: Windows and Linux users still land on their own release.
+        run: |
+          gh release create "$GITHUB_REF_NAME" release/*.dmg release/SHA256SUMS.txt \
+            --verify-tag --latest=false \
+            --title "Mac Tweaker 1.1.0 – macOS" --notes-file release/NOTES.md
