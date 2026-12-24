@@ -1,0 +1,153 @@
+import type { PageId, Settings, SettingsSection } from '../shared/settings.ts';
+import { RANGES } from '../shared/settings.ts';
+import { refreshSystemInfo } from './pages/dashboard.ts';
+import { initTweaks, refreshTweaks } from './pages/tweaks.ts';
+import { SnowEngine } from './snow/engine.ts';
+import { bridge, current, loadSettings, reset, subscribe, update } from './store.ts';
+import { $, $$, toast } from './ui/dom.ts';
+
+declare global {
+  interface Window { snowEngine?: SnowEngine }
+}
+
+const UNITS: Record<string, string> = {
+  'snow.count': '', 'snow.speed': '%', 'snow.wind': '%', 'snow.size': '%', 'snow.gravity': '%',
+  'snow.repulsion': '%', 'snow.collision': '%', 'snow.accumulation': '%',
+  'appearance.blur': ' px', 'appearance.transparency': '%'
+};
+
+let engine: SnowEngine;
+
+function value(settings: Settings, path: string): unknown {
+  const [section, key] = path.split('.') as [SettingsSection, string];
+  return (settings[section] as unknown as Record<string, unknown>)[key];
+}
+
+function label(path: string, raw: number): string {
+  if ((path === 'snow.collision' || path === 'snow.accumulation' || path === 'snow.repulsion') && raw === 0) return 'Off';
+  if (path === 'snow.wind' && raw !== 0) return `${Math.abs(raw)}% ${raw < 0 ? '←' : '→'}`;
+  return `${raw}${UNITS[path] ?? ''}`;
+}
+
+function bindControls(): void {
+  for (const input of $$<HTMLInputElement | HTMLSelectElement>('[data-bind]')) {
+    const path = input.dataset.bind!;
+    if (input instanceof HTMLInputElement && input.type === 'range') {
+      const [min, max] = RANGES[path as keyof typeof RANGES];
+      input.min = String(min);
+      input.max = String(max);
+    }
+    input.addEventListener(input instanceof HTMLInputElement && input.type === 'range' ? 'input' : 'change', () => {
+      if (input instanceof HTMLInputElement && input.type === 'checkbox') update(path, input.checked);
+      else if (input instanceof HTMLInputElement && input.type === 'range') update(path, Number(input.value));
+      else update(path, input.value);
+    });
+  }
+  for (const button of $$<HTMLButtonElement>('[data-set]')) {
+    button.addEventListener('click', () => update(button.dataset.set!, button.dataset.value));
+  }
+}
+
+function applySettings(settings: Settings): void {
+  const { appearance, snow } = settings;
+  for (const input of $$<HTMLInputElement | HTMLSelectElement>('[data-bind]')) {
+    const path = input.dataset.bind!;
+    const v = value(settings, path);
+    if (input instanceof HTMLInputElement && input.type === 'checkbox') input.checked = v === true;
+    else input.value = String(v);
+    if (input instanceof HTMLInputElement && input.type === 'range') {
+      const output = document.querySelector(`output[data-for="${path}"]`);
+      if (output) output.textContent = label(path, v as number);
+      input.style.setProperty('--fill', `${((Number(v) - Number(input.min)) / (Number(input.max) - Number(input.min))) * 100}%`);
+    }
+  }
+  for (const button of $$<HTMLButtonElement>('[data-set]')) {
+    button.setAttribute('aria-pressed', String(value(settings, button.dataset.set!) === button.dataset.value));
+  }
+  const root = document.documentElement;
+  root.dataset.theme = appearance.theme;
+  root.classList.toggle('no-glass', !appearance.glass);
+  root.classList.toggle('no-animations', !appearance.animations);
+  root.style.setProperty('--accent', appearance.accent);
+  root.style.setProperty('--blur', `${appearance.blur}px`);
+  root.style.setProperty('--panel-alpha', String(appearance.glass ? 1 - appearance.transparency / 100 : 1));
+  $<HTMLInputElement>('#blur-range').disabled = !appearance.glass;
+  $<HTMLInputElement>('#transparency-range').disabled = !appearance.glass;
+  engine.configure(snow, appearance.theme === 'dark');
+  $('#snow-toggle').setAttribute('aria-pressed', String(snow.enabled));
+  $('#snow-toggle-label').textContent = snow.enabled ? 'Snow on' : 'Snow off';
+  $('#dash-snow').textContent = snow.enabled ? `${snow.count} flakes` : 'Off';
+}
+
+function showPage(page: PageId): void {
+  for (const section of $$('.page')) section.classList.toggle('active', section.id === `page-${page}`);
+  for (const button of $$<HTMLButtonElement>('.nav-item')) {
+    const active = button.dataset.page === page;
+    button.classList.toggle('active', active);
+    if (active) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  }
+  $('#content-scroll').scrollTop = 0;
+  if (page === 'dashboard' || page === 'tweaks') void refreshTweaks();
+  if (page === 'dashboard') void refreshSystemInfo();
+}
+
+async function init(): Promise<void> {
+  const canvas = $<HTMLCanvasElement>('#snow-canvas');
+  await loadSettings();
+  engine = new SnowEngine(canvas, current().snow);
+  window.snowEngine = engine;
+  bindControls();
+  initTweaks();
+  subscribe(applySettings);
+  applySettings(current());
+
+  for (const button of $$<HTMLButtonElement>('[data-page]')) button.addEventListener('click', () => showPage(button.dataset.page as PageId));
+  for (const button of $$<HTMLButtonElement>('[data-reset]')) {
+    button.addEventListener('click', async () => {
+      const section = button.dataset.reset as SettingsSection | 'all';
+      if (section === 'all' && !confirm('Reset all app settings? Windows tweaks are not affected.')) return;
+      await reset(section);
+      if (section === 'snow' || section === 'all') engine.reset();
+      toast(section === 'all' ? 'All app settings restored to defaults.' : 'Defaults restored.');
+    });
+  }
+
+  $('#snow-toggle').addEventListener('click', () => update('snow.enabled', !current().snow.enabled));
+  $('#minimize-window').addEventListener('click', () => bridge.minimize());
+  $('#maximize-window').addEventListener('click', () => bridge.toggleMaximize());
+  $('#close-window').addEventListener('click', () => bridge.close());
+
+  let windowState = await bridge.getWindowState();
+  const applyWindowState = () => {
+    // No user-facing pause: this only saves power while the window cannot be seen.
+    engine.setSuspended(document.hidden || !windowState.visible);
+    $('#maximize-window').setAttribute('aria-label', windowState.maximized ? 'Restore' : 'Maximize');
+  };
+  bridge.onWindowState((state) => {
+    windowState = state;
+    applyWindowState();
+  });
+  document.addEventListener('visibilitychange', applyWindowState);
+  applyWindowState();
+
+  const info = await bridge.getAppInfo();
+  for (const element of $$('[data-version]')) element.textContent = info.version;
+  $('#about-runtime').textContent = `Electron ${info.electron} · Chromium ${info.chrome}${info.portable ? ' · Portable' : ''}`;
+
+  showPage(current().app.startPage);
+  setInterval(() => {
+    if (document.hidden) return;
+    $('#live-count').textContent = String(engine.count);
+    $('#live-fps').textContent = engine.running ? `${engine.fps} FPS` : 'Off';
+  }, 500);
+  setInterval(() => {
+    if (!document.hidden && $('#page-dashboard').classList.contains('active')) void refreshSystemInfo();
+  }, 5000);
+  document.documentElement.classList.add('ready');
+}
+
+init().catch((error) => {
+  console.error(error);
+  toast('Windows Tweaker could not start correctly.', true);
+});

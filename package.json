@@ -1,0 +1,87 @@
+{
+  "name": "windows-tweaker",
+  "productName": "Windows Tweaker",
+  "version": "1.0.0",
+  "description": "A Windows 10/11 companion with an interactive snow simulation and reversible per-user tweaks.",
+  "author": "Windows Tweaker Contributors",
+  "license": "MIT",
+  "private": true,
+  "main": "dist/main.cjs",
+  "scripts": {
+    "typecheck": "tsc",
+    "build": "node scripts/build.mjs",
+    "start": "npm run build && electron .",
+    "test": "node --test \"tests/*.test.ts\"",
+    "test:ui": "npm run build && node tests/ui.mjs",
+    "pack": "npm run build && electron-builder --dir --publish never",
+    "dist": "npm run typecheck && npm test && npm run build && electron-builder --win nsis portable --x64 --publish never"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1",
+    "typescript": "7.1.2"
+  },
+  "build": {
+    "appId": "io.windowstweaker.app",
+    "productName": "Windows Tweaker",
+    "asar": true,
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Windows Tweaker",
+      "artifactName": "Windows-Tweaker-${version}-Setup.${ext}",
+      "include": "build/installer.nsh",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false
+    },
+    "portable": {
+      "artifactName": "Windows-Tweaker-${version}-Portable.${ext}"
+    },
+    "copyright": "Copyright \u00a9 2026 Windows Tweaker Contributors",
+    "electronLanguages": [
+      "en-US",
+      "de"
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "onlyLoadAppFromAsar": true
+    }
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

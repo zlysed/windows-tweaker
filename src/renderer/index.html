@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Windows Tweaker</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="sprite"><symbol id="i-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v3M3 8.5h17M11 21l7-7M16.5 11.5a3 3 0 0 0 4 4"/></symbol><symbol id="i-snow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 3.5l3 3 3-3M9 20.5l3-3 3 3M3 10.5l4 .9-1.2 4M21 13.5l-4-.9 1.2-4M5.8 8.6 7 12.6l-4 .9M18.2 15.4 17 11.4l4-.9"/></symbol><symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></symbol><symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2.2-.5-1.3.2-2.3 1.6-2.3H17a4 4 0 0 0 4-4C21 7 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="8" r="1"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1A2 2 0 1 1 7 4.200l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1Z"/></symbol><symbol id="i-min" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></symbol><symbol id="i-max" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6.500" y="6.500" width="11" height="11" rx="1.500"/></symbol><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10M17 7 7 17"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></symbol></svg>
+<div class="backdrop"></div>
+<header class="titlebar">
+<div class="brand"><svg class="icon" aria-hidden="true"><use href="#i-logo"/></svg><span>Windows Tweaker</span></div>
+<div class="window-actions">
+<button id="snow-toggle" class="snow-toggle" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-snow"/></svg><span id="snow-toggle-label">Snow on</span></button>
+<button id="minimize-window" aria-label="Minimize"><svg class="icon" aria-hidden="true"><use href="#i-min"/></svg></button>
+<button id="maximize-window" aria-label="Maximize"><svg class="icon" aria-hidden="true"><use href="#i-max"/></svg></button>
+<button id="close-window" class="close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+</div>
+</header>
+<div class="layout">
+<aside class="sidebar"><nav aria-label="Main"><button class="nav-item" data-page="dashboard"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>Dashboard</span></button><button class="nav-item" data-page="snow"><svg class="icon" aria-hidden="true"><use href="#i-snow"/></svg><span>Snow</span></button><button class="nav-item" data-page="appearance"><svg class="icon" aria-hidden="true"><use href="#i-palette"/></svg><span>Appearance</span></button><button class="nav-item" data-page="tweaks"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg><span>Windows Tweaks</span></button><button class="nav-item" data-page="settings"><svg class="icon" aria-hidden="true"><use href="#i-gear"/></svg><span>Settings</span></button></nav><p class="sidebar-foot">Version <span data-version></span></p></aside>
+<main id="content-scroll">
+<section class="page" id="page-dashboard"><header class="page-heading"><div><h1>Dashboard</h1><p>Your PC and your tweaks at a glance.</p></div></header>
+<div class="grid three">
+<article class="card stat"><span class="stat-label">Windows</span><strong id="sys-windows">–</strong><small id="sys-build"></small>
+</article>
+<article class="card stat"><span class="stat-label">Processor</span><strong id="sys-cpu">–</strong><small id="sys-cores"></small>
+</article>
+<article class="card stat"><span class="stat-label">Memory</span><strong id="sys-ram">–</strong><small id="sys-ram-used"></small><progress id="sys-ram-bar" max="1" value="0" aria-label="Memory in use"></progress>
+</article></div>
+<div class="grid three">
+<article class="card stat"><span class="stat-label">Uptime</span><strong id="sys-uptime">–</strong><small>Since the last boot</small>
+</article>
+<article class="card stat"><span class="stat-label">Snow</span><strong id="dash-snow">–</strong><small>Settings are saved automatically</small>
+</article>
+<article class="card stat"><span class="stat-label">Changes made here</span><strong id="change-count">0</strong><small>Each one can be restored</small>
+</article></div>
+<div class="grid two">
+<article class="card "><div class="card-heading"><h2>Available features</h2></div><ul class="feature-list"><li><button class="shortcut" data-page="snow"><span><strong>Snow engine</strong><small>Live particle physics</small></span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></li><li><button class="shortcut" data-page="appearance"><span><strong>Appearance</strong><small>Theme, glass and accent</small></span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></li><li><button class="shortcut" data-page="tweaks"><span><strong>Windows tweaks</strong><small>Reversible, per user</small></span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></li><li><button class="shortcut" data-page="tweaks"><span><strong>Startup & power</strong><small>Startup entries and power plan</small></span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></li></ul>
+</article>
+<article class="card "><div class="card-heading"><h2>Active tweaks</h2></div><ul id="active-tweaks" class="plain-list"></ul>
+</article></div>
+</section>
+<section class="page" id="page-snow"><header class="page-heading"><div><h1>Snow engine</h1><p>Push slowly through the snow at the bottom to roll a snowball. Sweep fast to scatter it.</p></div><div class="live-pill"><span class="dot"></span><b id="live-count">0</b> flakes · <span id="live-fps">–</span></div></header>
+<div class="grid two">
+<article class="card "><div class="card-heading"><h2>Atmosphere</h2><button class="text-button" data-reset="snow">Reset snow settings</button></div>
+<div class="setting-row"><div class="setting-text"><strong>Snow</strong><small>Turn the whole simulation on or off.</small></div><label class="switch"><input type="checkbox" data-bind="snow.enabled" aria-label="Snow"><span class="switch-track"></span></label></div>
+<div class="range-setting"><div class="range-label"><div><strong>Particle count</strong><small>Flakes in the air</small></div><output data-for="snow.count"></output></div><input type="range" data-bind="snow.count" aria-label="Particle count"></div>
+<div class="range-setting"><div class="range-label"><div><strong>Falling speed</strong><small>Calm drift to heavy snowfall</small></div><output data-for="snow.speed"></output></div><input type="range" data-bind="snow.speed" aria-label="Falling speed"></div>
+<div class="range-setting"><div class="range-label"><div><strong>Wind strength</strong><small>Negative blows left, positive right</small></div><output data-for="snow.wind"></output></div><input type="range" data-bind="snow.wind" aria-label="Wind strength"></div>
+<div class="range-setting"><div class="range-label"><div><strong>Particle size</strong><small>Scales every flake</small></div><output data-for="snow.size"></output></div><input type="range" data-bind="snow.size" aria-label="Particle size"></div>
+</article>
+<article class="card "><div class="card-heading"><h2>Physics</h2></div>
+<div class="range-setting"><div class="range-label"><div><strong>Gravity</strong><small>How strongly flakes are pulled down</small></div><output data-for="snow.gravity"></output></div><input type="range" data-bind="snow.gravity" aria-label="Gravity"></div>
+<div class="range-setting"><div class="range-label"><div><strong>Cursor repulsion</strong><small>How hard the mouse pushes</small></div><output data-for="snow.repulsion"></output></div><input type="range" data-bind="snow.repulsion" aria-label="Cursor repulsion"></div>
+<div class="range-setting"><div class="range-label"><div><strong>Collision strength</strong><small>Flakes bouncing off each other</small></div><output data-for="snow.collision"></output></div><input type="range" data-bind="snow.collision" aria-label="Collision strength"></div>
+<div class="range-setting"><div class="range-label"><div><strong>Snow accumulation</strong><small>Depth of the snow layer</small></div><output data-for="snow.accumulation"></output></div><input type="range" data-bind="snow.accumulation" aria-label="Snow accumulation"></div>
+<div class="setting-row"><div class="setting-text"><strong>Animation quality</strong><small>Low: 30 FPS. Medium: 60 FPS. High: display rate, full resolution.</small></div><div class="segmented"><button data-set="snow.quality" data-value="low">Low</button><button data-set="snow.quality" data-value="medium">Medium</button><button data-set="snow.quality" data-value="high">High</button></div></div>
+</article></div>
+</section>
+<section class="page" id="page-appearance"><header class="page-heading"><div><h1>Appearance</h1><p>These settings change Windows Tweaker only. Windows itself is under Windows Tweaks.</p></div></header>
+<div class="grid two">
+<article class="card "><div class="card-heading"><h2>Theme</h2><button class="text-button" data-reset="appearance">Reset</button></div>
+<div class="setting-row"><div class="setting-text"><strong>Dark mode</strong><small>Turn off for a light, snowy-day theme.</small></div><div class="segmented"><button data-set="appearance.theme" data-value="dark">Dark</button><button data-set="appearance.theme" data-value="light">Light</button></div></div>
+<div class="setting-row"><div class="setting-text"><strong>Accent color</strong><small>Highlights, sliders and switches.</small></div><div class="swatches"><button class="swatch swatch-0" data-set="appearance.accent" data-value="#79baff" aria-label="Ice blue accent" title="Ice blue"></button><button class="swatch swatch-1" data-set="appearance.accent" data-value="#7fe0ee" aria-label="Glacier accent" title="Glacier"></button><button class="swatch swatch-2" data-set="appearance.accent" data-value="#9fa8ff" aria-label="Twilight accent" title="Twilight"></button><button class="swatch swatch-3" data-set="appearance.accent" data-value="#86e3c3" aria-label="Aurora accent" title="Aurora"></button><button class="swatch swatch-4" data-set="appearance.accent" data-value="#f2a7c8" aria-label="Alpenglow accent" title="Alpenglow"></button><input type="color" data-bind="appearance.accent" aria-label="Custom accent color"></div></div>
+<div class="setting-row"><div class="setting-text"><strong>Animations</strong><small>Page transitions and hover motion.</small></div><label class="switch"><input type="checkbox" data-bind="appearance.animations" aria-label="Animations"><span class="switch-track"></span></label></div>
+</article>
+<article class="card "><div class="card-heading"><h2>Glass</h2></div>
+<div class="setting-row"><div class="setting-text"><strong>Glassmorphism</strong><small>Frosted, translucent panels.</small></div><label class="switch"><input type="checkbox" data-bind="appearance.glass" aria-label="Glassmorphism"><span class="switch-track"></span></label></div>
+<div class="range-setting"><div class="range-label"><div><strong>Blur strength</strong><small>Frost behind the panels</small></div><output data-for="appearance.blur"></output></div><input id="blur-range" type="range" data-bind="appearance.blur" aria-label="Blur strength"></div>
+<div class="range-setting"><div class="range-label"><div><strong>Transparency</strong><small>How much shines through</small></div><output data-for="appearance.transparency"></output></div><input id="transparency-range" type="range" data-bind="appearance.transparency" aria-label="Transparency"></div>
+</article></div>
+</section>
+<section class="page" id="page-tweaks"><header class="page-heading"><div><h1>Windows Tweaks</h1><p>Per-user settings only. Each change asks first and keeps a backup.</p></div><div class="actions"><button class="button" id="refresh-tweaks">Refresh</button><button class="button primary" id="restore-all" disabled>Restore all changes</button></div></header><div class="notice" id="tweaks-unsupported" hidden>Windows tweaks are only available on Windows 10 and 11.</div><div class="notice error" id="tweaks-errors" role="alert" hidden></div>
+<div class="grid two">
+<article class="card "><div class="card-heading"><h2>Windows appearance</h2></div><div id="tweaks-appearance"></div>
+</article>
+<article class="card "><div class="card-heading"><h2>Comfort</h2></div><div id="tweaks-comfort"></div>
+</article></div>
+<article class="card "><div class="card-heading"><h2>Startup apps</h2></div><p class="hint">Uses the same on/off switch as Task Manager. Entries for all users need administrator rights and are shown read-only.</p><div id="startup-list" class="scroll-list"></div>
+</article>
+<div class="grid two">
+<article class="card "><div class="card-heading"><h2>Power plan</h2></div><p class="hint">Plans installed on this PC. Many modern laptops offer only one.</p><div id="power-list" class="chips"></div>
+</article>
+<article class="card "><div class="card-heading"><h2>Windows Settings</h2></div><div class="shortcut-grid"><button class="shortcut" data-shortcut="personalization"><span>Personalization</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="shortcut" data-shortcut="colors"><span>Colors</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="shortcut" data-shortcut="taskbar"><span>Taskbar</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="shortcut" data-shortcut="display"><span>Display</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="shortcut" data-shortcut="startup"><span>Startup apps</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="shortcut" data-shortcut="power"><span>Power & sleep</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="shortcut" data-shortcut="storage"><span>Storage</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="shortcut" data-shortcut="sound"><span>Sound</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="shortcut" data-shortcut="notifications"><span>Notifications</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="shortcut" data-shortcut="bluetooth"><span>Bluetooth</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="shortcut" data-shortcut="about"><span>About this PC</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
+</article></div>
+</section>
+<section class="page" id="page-settings"><header class="page-heading"><div><h1>Settings</h1><p>Application behaviour and information.</p></div></header>
+<div class="grid two">
+<article class="card "><div class="card-heading"><h2>Startup</h2><button class="text-button" data-reset="app">Reset</button></div>
+<div class="setting-row"><div class="setting-text"><strong>Start with Windows</strong><small>Opens Windows Tweaker when you sign in (installed or portable app).</small></div><label class="switch"><input type="checkbox" data-bind="app.startWithWindows" aria-label="Start with Windows"><span class="switch-track"></span></label></div>
+<div class="setting-row"><div class="setting-text"><strong>Start minimized</strong><small>Open in the taskbar.</small></div><label class="switch"><input type="checkbox" data-bind="app.startMinimized" aria-label="Start minimized"><span class="switch-track"></span></label></div>
+<div class="setting-row"><div class="setting-text"><strong>Start maximized</strong><small>Fill the screen on launch.</small></div><label class="switch"><input type="checkbox" data-bind="app.startMaximized" aria-label="Start maximized"><span class="switch-track"></span></label></div>
+<div class="setting-row"><div class="setting-text"><strong>Remember window position</strong><small>Restore size and place next time.</small></div><label class="switch"><input type="checkbox" data-bind="app.rememberWindow" aria-label="Remember window position"><span class="switch-track"></span></label></div>
+<div class="setting-row"><div class="setting-text"><strong>Start page</strong><small>Shown first after launch.</small></div><select data-bind="app.startPage" aria-label="Start page"><option value="dashboard">Dashboard</option><option value="snow">Snow</option><option value="appearance">Appearance</option><option value="tweaks">Windows Tweaks</option><option value="settings">Settings</option></select></div>
+</article>
+<article class="card "><div class="card-heading"><h2>Animations & performance</h2></div>
+<div class="setting-row"><div class="setting-text"><strong>Interface animations</strong><small>Transitions and hover motion.</small></div><label class="switch"><input type="checkbox" data-bind="appearance.animations" aria-label="Interface animations"><span class="switch-track"></span></label></div>
+<div class="setting-row"><div class="setting-text"><strong>Snow</strong><small>Turn the simulation off to save power.</small></div><label class="switch"><input type="checkbox" data-bind="snow.enabled" aria-label="Snow simulation"><span class="switch-track"></span></label></div>
+
+<div class="setting-row"><div class="setting-text"><strong>Animation quality</strong><small>Lower settings use less CPU.</small></div><div class="segmented"><button data-set="snow.quality" data-value="low">Low</button><button data-set="snow.quality" data-value="medium">Medium</button><button data-set="snow.quality" data-value="high">High</button></div></div>
+</article></div>
+<div class="grid two">
+<article class="card "><div class="card-heading"><h2>Reset</h2></div><p class="hint">Restores every app setting to its default. Windows tweaks stay as they are; restore those on the Windows Tweaks page.</p><button class="button" data-reset="all">Reset all app settings</button>
+</article>
+<article class="card "><div class="card-heading"><h2>About</h2></div><p class="about"><strong>Windows Tweaker</strong> <span data-version></span></p><p class="hint" id="about-runtime"></p><p class="hint">MIT License. No account, no telemetry, no network connection.</p>
+</article></div>
+</section></main>
+</div>
+<canvas id="snow-canvas" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
