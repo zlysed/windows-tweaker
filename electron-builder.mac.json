@@ -12,7 +12,7 @@
     "description": "A Mac companion with an interactive snow simulation."
   },
   "mac": {
-    "icon": "build/icon.png",
+    "icon": "build/icon-mac.png",
     "category": "public.app-category.utilities",
     "target": [{ "target": "dmg", "arch": ["universal"] }],
     "identity": "-",

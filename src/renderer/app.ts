@@ -104,6 +104,8 @@ const MAC_WORDING = [
 function applyMacName(): void {
   appName = 'Mac Tweaker';
   document.title = appName;
+  // The small title bar logo is an apple here, like the Mac app icon.
+  $('#i-logo').innerHTML = '<path d="M11.4 8.6C9.8 7.2 5 7.3 4.5 12.2 4 16.6 7.2 20.6 9.6 20.4c1-.1 1.3-.5 2.4-.5s1.4.4 2.4.5c2.4.2 5.6-3.8 5.1-8.2C19 7.3 14.2 7.2 12.6 8.6a.9.9 0 0 1-1.2 0ZM12 8.4c0-1.5-.4-2.5-1.2-3.4M12.8 6c.3-2 1.6-2.9 3.7-2.9C16.3 5.1 15 6 12.8 6Z"/>';
   const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (texts.nextNode()) {
     const node = texts.currentNode;
