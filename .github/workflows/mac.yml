@@ -1,0 +1,139 @@
+name: Mac Tweaker
+
+# Branch "mac": build and test. Tag "v…-mac": build, test and publish the Mac release.
+on:
+  workflow_dispatch:
+  push:
+    branches: [mac]
+    tags: ['v*-mac']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build
+        run: npm run dist:mac 2>&1 | tee step.log
+      - name: Check signature, chips and minimum macOS
+        run: |
+          {
+            app=$(find release -maxdepth 2 -name 'Mac Tweaker.app')
+            codesign --verify --deep --strict --verbose=2 "$app"
+            lipo "$app/Contents/MacOS/Mac Tweaker" -verify_arch arm64 x86_64
+            min=$(plutil -extract LSMinimumSystemVersion raw "$app/Contents/Info.plist")
+            sed "s/@MINOS@/${min%.0}/" docs/RELEASE-NOTES-MAC.md > release/NOTES.md
+            cd release
+            shasum -a 256 *.dmg | tee SHA256SUMS.txt
+            echo "::notice title=Mac build::minimum macOS $min, $(du -h *.dmg | cut -f1)"
+          } 2>&1 | tee step.log
+      - name: Show why it failed
+        if: failure()
+        run: |
+          tail -n 40 step.log | perl -0pe 's/%/%25/g; s/\r//g; s/\n/%0A/g' > message.txt || true
+          echo "::error title=Mac build failed::$(cat message.txt)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: |
+            release/*.dmg
+            release/SHA256SUMS.txt
+            release/NOTES.md
+          if-no-files-found: error
+
+  window:
+    name: Window test
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Test the window
+        run: SHOTS=shots npm run test:ui 2>&1 | tee step.log
+      - name: Show why it failed
+        if: failure()
+        run: |
+          tail -n 40 step.log | perl -0pe 's/%/%25/g; s/\r//g; s/\n/%0A/g' > message.txt || true
+          echo "::error title=Window test failed::$(cat message.txt)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: shots
+
+  packaged:
+    needs: build
+    name: Packaged app (${{ matrix.chip }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { chip: Apple silicon, os: macos-15 }
+          - { chip: Intel, os: macos-15-intel }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: mac
+          path: release
+      - name: Start the app from the DMG
+        run: |
+          {
+            (cd release && shasum -a 256 -c SHA256SUMS.txt)
+            hdiutil attach -nobrowse -mountpoint /tmp/mt release/*.dmg
+            cp -R "/tmp/mt/Mac Tweaker.app" /Applications/
+            node tests/mac-smoke.mjs "/Applications/Mac Tweaker.app"
+          } 2>&1 | tee step.log
+      - name: Show why it failed
+        if: failure()
+        run: |
+          tail -n 40 step.log | perl -0pe 's/%/%25/g; s/\r//g; s/\n/%0A/g' > message.txt || true
+          echo "::error title=Packaged app failed::$(cat message.txt)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-${{ matrix.os }}
+          path: shots
+
+  release:
+    needs: [window, packaged]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: mac
+          path: release
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        # --latest=false: Windows and Linux users still land on their own release.
+        run: |
+          gh release create "$GITHUB_REF_NAME" release/*.dmg release/SHA256SUMS.txt \
+            --verify-tag --latest=false \
+            --title "Mac Tweaker 1.1.0 – macOS" --notes-file release/NOTES.md

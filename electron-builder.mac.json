@@ -1,0 +1,34 @@
+{
+  "extends": null,
+  "appId": "io.windowstweaker.mac",
+  "productName": "Mac Tweaker",
+  "copyright": "Copyright © 2026 Windows Tweaker Contributors",
+  "asar": true,
+  "directories": { "output": "release", "buildResources": "build" },
+  "files": ["dist/**/*", "package.json"],
+  "extraMetadata": {
+    "name": "mac-tweaker",
+    "productName": "Mac Tweaker",
+    "description": "A Mac companion with an interactive snow simulation."
+  },
+  "mac": {
+    "icon": "build/icon.png",
+    "category": "public.app-category.utilities",
+    "target": [{ "target": "dmg", "arch": ["universal"] }],
+    "identity": "-",
+    "hardenedRuntime": false,
+    "gatekeeperAssess": false
+  },
+  "dmg": {
+    "title": "Mac Tweaker",
+    "artifactName": "Mac-Tweaker-${version}-Universal.${ext}"
+  },
+  "electronLanguages": ["en", "de"],
+  "electronFuses": {
+    "runAsNode": false,
+    "enableNodeOptionsEnvironmentVariable": false,
+    "enableNodeCliInspectArguments": false,
+    "onlyLoadAppFromAsar": true
+  },
+  "publish": null
+}

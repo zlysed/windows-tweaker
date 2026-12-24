@@ -18,6 +18,7 @@ const UNITS: Record<string, string> = {
 
 let engine: SnowEngine;
 let windowsFeatures = false;
+let appName = 'Windows Tweaker';
 
 function value(settings: Settings, path: string): unknown {
   const [section, key] = path.split('.') as [SettingsSection, string];
@@ -93,6 +94,26 @@ function showPage(page: PageId): void {
   if (page === 'dashboard') void refreshSystemInfo();
 }
 
+/** The Mac build has its own name and wording; the shared markup is written for Windows. */
+const MAC_WORDING = [
+  ['Windows Tweaker', 'Mac Tweaker'],
+  ['Your PC and your tweaks at a glance.', 'Your Mac at a glance.'],
+  ['Open in the taskbar.', 'Open in the Dock.']
+] as const;
+
+function applyMacName(): void {
+  appName = 'Mac Tweaker';
+  document.title = appName;
+  const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (texts.nextNode()) {
+    const node = texts.currentNode;
+    for (const [from, to] of MAC_WORDING) {
+      if (node.nodeValue?.includes(from)) node.nodeValue = node.nodeValue.replaceAll(from, to);
+    }
+  }
+  $('[data-bind="app.startPage"] option[value="tweaks"]').remove();
+}
+
 async function init(): Promise<void> {
   const canvas = $<HTMLCanvasElement>('#snow-canvas');
   await loadSettings();
@@ -106,7 +127,7 @@ async function init(): Promise<void> {
   for (const button of $$<HTMLButtonElement>('[data-reset]')) {
     button.addEventListener('click', async () => {
       const section = button.dataset.reset as SettingsSection | 'all';
-      if (section === 'all' && !confirm('Reset all app settings? Windows tweaks are not affected.')) return;
+      if (section === 'all' && !confirm(appName === 'Mac Tweaker' ? 'Reset all app settings?' : 'Reset all app settings? Windows tweaks are not affected.')) return;
       await reset(section);
       if (section === 'snow' || section === 'all') engine.reset();
       toast(section === 'all' ? 'All app settings restored to defaults.' : 'Defaults restored.');
@@ -141,6 +162,7 @@ async function init(): Promise<void> {
       (element.closest('li') ?? element).remove();
     }
     $('#sys-label').textContent = 'System';
+    if (info.platform === 'darwin') applyMacName();
   }
   for (const element of $$('[data-version]')) element.textContent = info.version;
   $('#about-runtime').textContent = `Electron ${info.electron} · Chromium ${info.chrome}${info.portable ? ' · Portable' : ''}`;
@@ -159,5 +181,5 @@ async function init(): Promise<void> {
 
 init().catch((error) => {
   console.error(error);
-  toast('Windows Tweaker could not start correctly.', true);
+  toast(`${appName} could not start correctly.`, true);
 });

@@ -4,6 +4,7 @@
 
 ### Added
 - Linux AppImage (x86_64). Snow engine, dashboard, appearance and settings; Windows-only features are hidden.
+- Mac Tweaker: the same feature set as a universal macOS app for Apple silicon and Intel Macs.
 
 ## 1.0.0
 

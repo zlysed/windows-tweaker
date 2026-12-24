@@ -16,7 +16,14 @@ function linuxName(): string {
   return os.type();
 }
 
+/** macOS counts cached files as used memory; Activity Monitor does not. */
+function macFreeMemory(): number {
+  const { free, fileBacked = 0, purgeable = 0 } = process.getSystemMemoryInfo();
+  return Math.min((free + fileBacked + purgeable) * 1024, os.totalmem());
+}
+
 export function getSystemInfo(): SystemInfo {
+  const isMac = process.platform === 'darwin';
   const cpus = os.cpus();
   let windowsName = process.platform === 'linux' ? linuxName() : os.type();
   if (process.platform === 'win32') {
@@ -24,14 +31,15 @@ export function getSystemInfo(): SystemInfo {
     // Windows 11 still reports "Windows 10" as its product name.
     if (windowsBuild() >= 22000) windowsName = windowsName.replace('Windows 10', 'Windows 11');
   }
+  if (isMac) windowsName = `macOS ${process.getSystemVersion()}`;
   return {
     windowsName,
-    osRelease: os.release(),
+    osRelease: isMac ? process.getSystemVersion() : os.release(),
     arch: os.arch(),
     cpu: cpus[0]?.model.trim() || 'Unknown processor',
     cores: cpus.length,
     totalMemory: os.totalmem(),
-    freeMemory: os.freemem(),
+    freeMemory: isMac ? macFreeMemory() : os.freemem(),
     uptimeSeconds: os.uptime()
   };
 }

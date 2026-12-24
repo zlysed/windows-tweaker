@@ -40,6 +40,15 @@ chmod +x Windows-Tweaker-1.1.0-Linux-x86_64.AppImage
 
 Build it on Linux with `npm ci && npm run dist:linux`.
 
+### macOS
+
+`Mac-Tweaker-1.1.0-Universal.dmg` runs on Apple silicon and Intel Macs. It contains the snow engine, dashboard, appearance and settings. Windows tweaks are not part of it.
+
+1. Open the DMG and drag **Mac Tweaker** into **Applications**.
+2. The app is not notarized by Apple, so macOS blocks the first start. Try to open it once, then go to **System Settings → Privacy & Security** and choose **Open Anyway**.
+
+Build it on a Mac with `npm ci && npm run dist:mac`.
+
 ## Installation
 
 1. Run the Setup file and choose an installation folder.

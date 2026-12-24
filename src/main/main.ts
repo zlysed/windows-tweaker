@@ -11,6 +11,7 @@ import { createRegistry } from './windows/registry.ts';
 import { createWindowsService, type WindowsService } from './windows/service.ts';
 
 const LOGIN_ITEM = 'WindowsTweaker';
+const APP_NAME = process.platform === 'darwin' ? 'Mac Tweaker' : 'Windows Tweaker';
 const indexFile = join(__dirname, 'renderer', 'index.html');
 const indexUrl = pathToFileURL(indexFile).href;
 
@@ -79,7 +80,7 @@ function createWindow(): void {
     minHeight: Math.min(620, area.height),
     show: false,
     frame: false,
-    title: 'Windows Tweaker',
+    title: APP_NAME,
     icon: join(__dirname, 'icon.png'),
     backgroundColor: settings.appearance.theme === 'dark' ? '#080d18' : '#e9f1fa',
     webPreferences: {
@@ -226,7 +227,10 @@ if (!app.requestSingleInstanceLock()) {
   });
   app.setAppUserModelId('io.windowstweaker.app');
   void app.whenReady().then(() => {
-    Menu.setApplicationMenu(null);
+    // macOS handles Cmd+Q, Cmd+C, Cmd+W and so on through the application menu.
+    Menu.setApplicationMenu(process.platform === 'darwin'
+      ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }])
+      : null);
     session.defaultSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
     loadSettings();
     service = createService();
